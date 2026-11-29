@@ -1,0 +1,41 @@
+name: トークン確認
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: アカウントとトークンの状態を確認する
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, urllib.error
+          t = os.environ["THREADS_ACCESS_TOKEN"]
+
+          def call(method, url, params):
+              params = {**params, "access_token": t}
+              if method == "GET":
+                  req = urllib.request.Request(url + "?" + urllib.parse.urlencode(params))
+              else:
+                  req = urllib.request.Request(url, data=urllib.parse.urlencode(params).encode(), method="POST")
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return json.loads(r.read())
+              except urllib.error.HTTPError as e:
+                  return {"http_error": e.code, "body": e.read().decode()}
+
+          base = "https://graph.threads.net/v1.0"
+          me = call("GET", base + "/me", {"fields": "id,username"})
+          print("ACCOUNT:", me)
+
+          # 下準備だけ作る（公開はしません）
+          r = call("POST", base + "/me/threads", {"media_type": "TEXT", "text": "接続テスト（公開されません）"})
+          print("TEST_WITH_ME:", r)
+
+          rf = call("GET", "https://graph.threads.net/refresh_access_token", {"grant_type": "th_refresh_token"})
+          rf.pop("access_token", None)
+          print("REFRESH:", rf)
+          PY
