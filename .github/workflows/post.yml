@@ -2,8 +2,8 @@ name: Threads 自動投稿
 
 on:
   schedule:
-    - cron: "30 22 * * *"  # 日本時間 7:30
-    - cron: "0 12 * * *"   # 日本時間 21:00
+    - cron: "30 22 * * *"  # 日本時間 7:37
+    - cron: "0 12 * * *"   # 日本時間 21:07
   workflow_dispatch:
 
 concurrency:
